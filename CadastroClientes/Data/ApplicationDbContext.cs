@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using CadastroClientes.Models;
 
 namespace CadastroClientes.Data
 {
@@ -9,5 +10,6 @@ namespace CadastroClientes.Data
             : base(options)
         {
         }
+        public DbSet<CadastroClientes.Models.Cliente> Cliente { get; set; } = default!;
     }
 }

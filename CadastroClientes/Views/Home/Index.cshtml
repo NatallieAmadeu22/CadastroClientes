@@ -1,8 +1,145 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewBag.Title = "Lista de Clientes";
 }
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-users"></i>
+                <h1>Cadastro de Clientes</h1>
+            </div>
+            <p class="subtitle">Sistema de gerenciamento de clientes em MVC</p>
+        </header>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+        <main class="main-content">
+            <div class="app-wrapper">
+                <!-- Formulário de cadastro -->
+                <section class="form-section card">
+                    <h2><i class="fas fa-user-plus"></i> Cadastrar Cliente</h2>
+                    <form id="clienteForm">
+                        <div class="form-group">
+                            <label for="nome"><i class="fas fa-user"></i> Nome completo</label>
+                            <input type="text" id="nome" placeholder="Digite o nome completo" required>
+                            <span class="error-message" id="nomeError"></span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="email"><i class="fas fa-envelope"></i> E-mail</label>
+                                <input type="email" id="email" placeholder="exemplo@email.com" required>
+                                <span class="error-message" id="emailError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="telefone"><i class="fas fa-phone"></i> Telefone</label>
+                                <input type="tel" id="telefone" placeholder="(11) 99999-9999" required>
+                                <span class="error-message" id="telefoneError"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cidade"><i class="fas fa-city"></i> Cidade</label>
+                                <input type="text" id="cidade" placeholder="Cidade do cliente" required>
+                                <span class="error-message" id="cidadeError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="estado"><i class="fas fa-map-marker-alt"></i> Estado</label>
+                                <select id="estado" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="SP">São Paulo</option>
+                                    <option value="RJ">Rio de Janeiro</option>
+                                    <option value="MG">Minas Gerais</option>
+                                    <option value="ES">Espírito Santo</option>
+                                    <option value="PR">Paraná</option>
+                                    <option value="SC">Santa Catarina</option>
+                                    <option value="RS">Rio Grande do Sul</option>
+                                </select>
+                                <span class="error-message" id="estadoError"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Salvar Cliente
+                            </button>
+                            <button type="button" id="limparBtn" class="btn btn-secondary">
+                                <i class="fas fa-broom"></i> Limpar
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Lista de clientes -->
+                <section class="list-section card">
+                    <div class="list-header">
+                        <h2><i class="fas fa-list"></i> Clientes Cadastrados</h2>
+                        <div class="list-actions">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="buscaCliente" placeholder="Buscar cliente...">
+                            </div>
+                            <span class="badge" id="totalClientes">0 clientes</span>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="tabelaClientes">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>E-mail</th>
+                                    <th>Telefone</th>
+                                    <th>Cidade/UF</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientesBody">
+                                <!-- Os clientes serão inseridos aqui via JavaScript -->
+                                <tr id="semClientes">
+                                    <td colspan="5" class="empty-state">
+                                        <i class="fas fa-users-slash"></i>
+                                        <p>Nenhum cliente cadastrado ainda.</p>
+                                        <p>Use o formulário ao lado para adicionar clientes.</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="list-footer">
+                        <button id="exportarBtn" class="btn btn-outline">
+                            <i class="fas fa-file-export"></i> Exportar Lista
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>Sistema de Cadastro MVC &copy; 2023 - Desenvolvido com HTML, CSS e JavaScript puro</p>
+        </footer>
+    </div>
+
+    <!-- Modal de confirmação -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-exclamation-triangle"></i> Confirmar Exclusão</h3>
+            <p id="modalMessage">Tem certeza que deseja excluir este cliente?</p>
+            <div class="modal-actions">
+                <button id="confirmBtn" class="btn btn-danger">Excluir</button>
+                <button id="cancelBtn" class="btn btn-secondary">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="model/cliente.js"></script>
+    <script src="view/clienteView.js"></script>
+    <script src="controller/clienteController.js"></script>
+    <script src="app.js"></script>
+</body>

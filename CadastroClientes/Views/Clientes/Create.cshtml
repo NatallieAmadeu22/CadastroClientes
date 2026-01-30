@@ -1,0 +1,257 @@
+﻿@model CadastroClientes.Models.Cliente
+
+<h2>Novo Cliente</h2>
+
+class ClienteView {
+    constructor() {
+        // Referências aos elementos do DOM
+        this.form = document.getElementById('clienteForm');
+        this.nomeInput = document.getElementById('nome');
+        this.emailInput = document.getElementById('email');
+        this.telefoneInput = document.getElementById('telefone');
+        this.cidadeInput = document.getElementById('cidade');
+        this.estadoSelect = document.getElementById('estado');
+        this.tabelaClientes = document.getElementById('tabelaClientes');
+        this.clientesBody = document.getElementById('clientesBody');
+        this.semClientes = document.getElementById('semClientes');
+        this.totalClientes = document.getElementById('totalClientes');
+        this.buscaCliente = document.getElementById('buscaCliente');
+        this.limparBtn = document.getElementById('limparBtn');
+        this.exportarBtn = document.getElementById('exportarBtn');
+        this.modal = document.getElementById('confirmModal');
+        this.modalMessage = document.getElementById('modalMessage');
+        this.confirmBtn = document.getElementById('confirmBtn');
+        this.cancelBtn = document.getElementById('cancelBtn');
+
+        // Formatar telefone enquanto digita
+        this.telefoneInput.addEventListener('input', (e) => {
+            this.formatarTelefoneInput(e.target);
+        });
+
+        // Inicializar elementos de erro
+        this.errorElements = {
+            nome: document.getElementById('nomeError'),
+            email: document.getElementById('emailError'),
+            telefone: document.getElementById('telefoneError'),
+            cidade: document.getElementById('cidadeError'),
+            estado: document.getElementById('estadoError')
+        };
+    }
+
+    // Formata o campo de telefone enquanto o usuário digita
+    formatarTelefoneInput(input) {
+        let value = input.value.replace(/\D/g, '');
+
+        if (value.length > 11) {
+            value = value.substring(0, 11);
+        }
+
+        if (value.length > 10) {
+            value = value.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+        } else if (value.length > 6) {
+            value = value.replace(/^(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+        } else if (value.length > 2) {
+            value = value.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+        } else if (value.length > 0) {
+            value = value.replace(/^(\d*)/, '($1');
+        }
+
+        input.value = value;
+    }
+
+    // Exibe erros de validação nos campos do formulário
+    exibirErros(erros) {
+        // Limpa todos os erros primeiro
+        Object.keys(this.errorElements).forEach(campo => {
+            this.errorElements[campo].textContent = '';
+        });
+
+        // Exibe os erros encontrados
+        Object.keys(erros).forEach(campo => {
+            if (this.errorElements[campo]) {
+                this.errorElements[campo].textContent = erros[campo];
+            }
+        });
+    }
+
+    // Limpa os erros de validação
+    limparErros() {
+        Object.keys(this.errorElements).forEach(campo => {
+            this.errorElements[campo].textContent = '';
+        });
+    }
+
+    // Obtém os dados do formulário
+    obterDadosFormulario() {
+        return {
+            nome: this.nomeInput.value.trim(),
+            email: this.emailInput.value.trim(),
+            telefone: this.telefoneInput.value.trim(),
+            cidade: this.cidadeInput.value.trim(),
+            estado: this.estadoSelect.value
+        };
+    }
+
+    // Preenche o formulário com os dados de um cliente (para edição)
+    preencherFormulario(cliente) {
+        this.nomeInput.value = cliente.nome;
+        this.emailInput.value = cliente.email;
+        this.telefoneInput.value = cliente.telefone;
+        this.cidadeInput.value = cliente.cidade;
+        this.estadoSelect.value = cliente.estado;
+    }
+
+    // Limpa o formulário
+    limparFormulario() {
+        this.form.reset();
+        this.limparErros();
+    }
+
+    // Renderiza a lista de clientes na tabela
+    renderizarClientes(clientes, filtro = '') {
+        // Limpa a tabela
+        this.clientesBody.innerHTML = '';
+
+        // Filtra clientes se houver um termo de busca
+        let clientesFiltrados = clientes;
+        if (filtro) {
+            const termo = filtro.toLowerCase();
+            clientesFiltrados = clientes.filter(cliente =>
+                cliente.nome.toLowerCase().includes(termo) ||
+                cliente.email.toLowerCase().includes(termo) ||
+                cliente.cidade.toLowerCase().includes(termo)
+            );
+        }
+
+        // Atualiza o contador
+        this.totalClientes.textContent = `${clientesFiltrados.length} cliente${clientesFiltrados.length !== 1 ? 's' : ''}`;
+
+        // Se não houver clientes, exibe mensagem
+        if (clientesFiltrados.length === 0) {
+            this.clientesBody.innerHTML = `
+<tr id="semClientes">
+    <td colspan="5" class="empty-state">
+        <i class="fas fa-users-slash"></i>
+        <p>${filtro ? 'Nenhum cliente encontrado' : 'Nenhum cliente cadastrado ainda'}</p>
+        <p>${filtro ? 'Tente outro termo de busca' : 'Use o formulário para adicionar clientes'}</p>
+    </td>
+</tr>
+            `;
+            return;
+        }
+
+        // Adiciona cada cliente à tabela
+        clientesFiltrados.forEach(cliente => {
+            const row = document.createElement('tr');
+            row.dataset.id = cliente.id;
+
+            row.innerHTML = `
+<td>${cliente.nome}</td>
+<td>${cliente.email}</td>
+<td>${cliente.telefone}</td>
+<td>${cliente.cidade}/${cliente.estado}</td>
+<td class="actions-cell">
+    <button class="action-btn edit-btn" data-id="${cliente.id}" title="Editar cliente">
+        <i class="fas fa-edit"></i>
+    </button>
+    <button class="action-btn delete-btn" data-id="${cliente.id}" title="Excluir cliente">
+        <i class="fas fa-trash"></i>
+    </button>
+</td>
+            `;
+
+            this.clientesBody.appendChild(row);
+        });
+    }
+
+    // Exibe o modal de confirmação
+    exibirModal(mensagem) {
+        this.modalMessage.textContent = mensagem;
+        this.modal.style.display = 'flex';
+
+        return new Promise((resolve) => {
+            const confirmHandler = () => {
+                resolve(true);
+                this.fecharModal();
+            };
+
+            const cancelHandler = () => {
+                resolve(false);
+                this.fecharModal();
+            };
+
+            this.confirmBtn.onclick = confirmHandler;
+            this.cancelBtn.onclick = cancelHandler;
+
+            // Fecha o modal ao clicar fora dele
+            this.modal.onclick = (e) => {
+                if (e.target === this.modal) {
+                    cancelHandler();
+                }
+            };
+        });
+    }
+
+    // Fecha o modal
+    fecharModal() {
+        this.modal.style.display = 'none';
+        this.confirmBtn.onclick = null;
+        this.cancelBtn.onclick = null;
+        this.modal.onclick = null;
+    }
+
+    // Exibe uma mensagem de sucesso temporária
+    exibirMensagemSucesso(mensagem) {
+        // Remove mensagem anterior se existir
+        const mensagemAnterior = document.querySelector('.mensagem-sucesso');
+        if (mensagemAnterior) {
+            mensagemAnterior.remove();
+        }
+
+        // Cria a nova mensagem
+        const mensagemDiv = document.createElement('div');
+        mensagemDiv.className = 'mensagem-sucesso';
+        mensagemDiv.innerHTML = `
+<i class="fas fa-check-circle"></i>
+<span>${mensagem}</span>
+        `;
+
+        // Estilos para a mensagem
+        mensagemDiv.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1001;
+            animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s;
+        `;
+
+        // Adiciona estilos de animação
+        const style = document.createElement('style');
+        style.textContent = `
+
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            
+                from { opacity: 1; }
+                to { opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        document.body.appendChild(mensagemDiv);
+
+        // Remove a mensagem após 3 segundos
+        setTimeout(() => {
+            if (mensagemDiv.parentNode) {
+                mensagemDiv.remove();
+            }
+        }, 3000);
+    }
